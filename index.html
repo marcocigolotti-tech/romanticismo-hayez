@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz di Arte - Il Romanticismo</title>
+<style>
+  :root {
+    --primary: #2b2d42;
+    --secondary: #8d99ae;
+    --accent: #ef233c;
+    --light: #edf2f4;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+  }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--primary);
+    color: var(--light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  header {
+    background-color: var(--accent);
+    width: 100%;
+    text-align: center;
+    padding: 15px 0;
+    font-weight: bold;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  }
+  #game-container {
+    width: 90%;
+    max-width: 600px;
+    margin: 20px auto;
+    background: white;
+    color: var(--primary);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+  .image-placeholder {
+    width: 100%;
+    height: 200px;
+    background-color: var(--secondary);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-style: italic;
+    margin-bottom: 20px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  }
+  .question {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .btn {
+    background-color: var(--light);
+    border: 2px solid var(--secondary);
+    color: var(--primary);
+    padding: 15px;
+    font-size: 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: bold;
+  }
+  .btn:hover {
+    background-color: #dfe6e9;
+  }
+  .btn.correct { background-color: var(--success); color: white; border-color: var(--success); }
+  .btn.wrong { background-color: var(--danger); color: white; border-color: var(--danger); }
+  
+  #feedback {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    display: none;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .feedback-correct { background-color: #d5f5e3; color: #1d8348; border: 1px solid #2ecc71; }
+  .feedback-wrong { background-color: #fadbd8; color: #943126; border: 1px solid #e74c3c; }
+  
+  #next-btn, #start-btn, #restart-btn {
+    background-color: var(--accent);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 20px;
+    width: 100%;
+    display: none;
+    font-weight: bold;
+  }
+  #start-btn { display: inline-block; }
+  #score-display { font-size: 1.5rem; font-weight: bold; margin-top: 20px; }
+  .progress { margin-bottom: 15px; font-size: 0.9rem; color: var(--secondary); font-weight: bold; }
+</style>
+</head>
+<body>
+
+<header>ARTE E IMMAGINE - PROF. CIGO - ROMANTICISMO</header>
+
+<div id="game-container">
+  <div id="start-screen">
+    <h2>Benvenuti alla sfida sul Romanticismo!</h2>
+    <p>30 domande su Hayez, Induno e i segreti dell'arte romantica. Metti alla prova il tuo spirito critico!</p>
+    <button id="start-btn" onclick="startGame()">Inizia il Quiz</button>
+  </div>
+
+  <div id="quiz-screen" style="display: none;">
+    <div class="progress" id="progress">Domanda 1 / 30</div>
+    <div class="image-placeholder" id="artwork-display">Caricamento opera...</div>
+    <div class="question" id="question-text">Testo della domanda</div>
+    <div class="options" id="options-container">
+      </div>
+    <div id="feedback"></div>
+    <button id="next-btn" onclick="nextQuestion()">Prossima Domanda</button>
+  </div>
+
+  <div id="end-screen" style="display: none;">
+    <h2>Quiz Completato!</h2>
+    <p>Ecco il tuo punteggio finale:</p>
+    <div id="score-display">0 / 30</div>
+    <p id="final-message"></p>
+    <button id="restart-btn" style="display: inline-block;" onclick="restartGame()">Rigioca</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // BLOCCO 1: HAYEZ - IL BACIO (Luce, Colore, Simbologia)
+  {
+    imageText: "🖼️ Francesco Hayez, Il Bacio (Dettaglio vesti)",
+    question: "Quale contrasto cromatico domina l'opera 'Il Bacio' di Hayez?",
+    options: ["Giallo e Viola", "Azzurro del vestito e Rosso della calzamaglia", "Verde smeraldo e Nero", "Bianco e Oro"],
+    correct: 1,
+    explanation: "I colori freddi e caldi creano un punto di massima tensione visiva. Simboleggiano l'alleanza franco-piemontese (rosso/blu francesi, verde/bianco/rosso italiani)."
+  },
+  {
+    imageText: "🖼️ Francesco Hayez, Il Bacio (Dettaglio scale)",
+    question: "Cosa rappresenta l'ombra furtiva visibile sulle scale a sinistra ne 'Il Bacio'?",
+    options: ["Un domestico del castello", "Un fantasma romantico", "Il pericolo imminente o una spia austriaca", "Un altro corteggiatore"],
+    correct: 2,
+    explanation: "L'ombra introduce il tema del patriottismo e del pericolo: il giovane è probabilmente un carbonaro in procinto di fuggire."
+  },
+  {
+    imageText: "🖼️ Francesco Hayez, Il Bacio (Illuminazione globale)",
+    question: "Come viene gestita la luce principale in questo dipinto?",
+    options: ["Proviene dal basso come in un teatro", "Schiarisce il centro, esaltando la seta della veste, lasciando i margini in penombra", "È una luce naturale da esterno e diffusa", "Non c'è luce, l'opera è completamente in ombra"],
+    correct: 1,
+    explanation: "La luce teatrale e direzionata mette a fuoco l'abbraccio e crea un realismo materico sulla veste di seta lucida, tipico della maestria di Hayez."
+  },
+  {
+    imageText: "🖼️ Francesco Hayez, Il Bacio (Postura dei corpi)",
+    question: "Quale dettaglio indica la fretta e l'urgenza dell'uomo ne 'Il Bacio'?",
+    options: ["Il cappello tenuto in mano", "Il piede poggiato sul gradino", "Lo sguardo rivolto all'orologio", "Il pugnale sguainato"],
+    correct: 1,
+    explanation: "Il piede sul gradino e il pugnale nascosto nel mantello suggeriscono un'azione dinamica: un bacio rubato prima di una fuga precipitosa."
+  },
+  {
+    imageText: "🖼️ Francesco Hayez, Il Bacio (Ambientazione)",
+    question: "In quale epoca storica sembra ambientata la scena de 'Il Bacio' per ingannare la censura?",
+    options: ["Medioevo", "Antica Roma", "Rivoluzione Francese", "Futuro distopico"],
+    correct: 0,
+    explanation: "Hayez usa l'ambientazione medievale (architettura e costumi) per mascherare un messaggio politico contemporaneo (il Risorgimento) sfuggendo alla censura austriaca."
+  },
+  // BLOCCO 2: INDUNO E IL TRAGICO PRESENTIMENTO
+  {
+    imageText: "🖼️ Giacomo Induno, Tragico Presentimento (Visione d'insieme)",
+    question: "Nel dipinto 'Tragico Presentimento' di Induno, cosa osserva con disperazione la fanciulla?",
+    options: ["Un telegramma dell'esercito", "Un oggetto o indumento legato al fidanzato in guerra", "Una lettera di licenziamento", "Un ritratto del re"],
+    correct: 1,
+    explanation: "La fanciulla guarda un oggetto del fidanzato (camicia rossa/oggetto garibaldino), presagendo la sua morte in battaglia. L'arte qui racconta il dolore quotidiano."
+  },
+  {
+    imageText: "🖼️ Giacomo Induno, Tragico Presentimento (Dettaglio stanza)",
+    question: "Qual è una caratteristica tipica della prospettiva e dello spazio nelle opere di Induno?",
+    options: ["Esterni grandiosi e monumentali", "Assenza totale di profondità", "Interni domestici modesti, intimi e molto dettagliati", "Prospettiva a volo d'uccello"],
+    correct: 2,
+    explanation: "Induno eccelle nella pittura di genere: dipinge interni umili e quotidiani, in cui la grande Storia irrompe attraverso il dolore delle persone comuni."
+  },
+  {
+    imageText: "🖼️ Giacomo Induno, Tragico Presentimento (Sorgente luminosa)",
+    question: "Da dove proviene la luce che illumina la fanciulla disperata in Induno?",
+    options: ["Da un fuoco nel camino", "Da una finestra laterale, creando un'atmosfera malinconica", "Da una candela sul tavolo", "Dal soffitto illuminato a giorno"],
+    correct: 1,
+    explanation: "La luce radente dalla finestra (spesso nascosta) modella i volumi e isola drammaticamente la figura nel suo dolore intimo, accentuando l'emozione."
+  },
+  {
+    imageText: "🖼️ Induno / Hayez (Confronto formale)",
+    question: "A differenza del maestro Hayez, come si può descrivere la pennellata di Giacomo Induno?",
+    options: ["Geometrica e astratta", "Estremamente levigata e neoclassica", "Più libera, mossa e vicina al bozzetto realistico", "Puntinista"],
+    correct: 2,
+    explanation: "Induno usa una pennellata più vibrante e meno accademica rispetto ad Hayez, anticipando soluzioni più realistiche e moderne per trasmettere pathos."
+  },
+  {
+    imageText: "🖼️ Giacomo Induno, Tragico Presentimento (Simbologia)",
+    question: "Quale figura eroica del Risorgimento è spesso omaggiata o evocata nelle opere di Induno?",
+    options: ["Napoleone Bonaparte", "Giuseppe Garibaldi", "Vittorio Emanuele II", "Cavour"],
+    correct: 1,
+    explanation: "Induno stesso fu un patriota e soldato; le sue opere spesso contengono riferimenti diretti (come le camicie rosse) all'epopea garibaldina."
+  },
+  // BLOCCO 3: CARATTERISTICHE DEL ROMANTICISMO
+  {
+    imageText: "🎨 Concetti del Romanticismo",
+    question: "Qual è il principio fondamentale che guida l'artista romantico?",
+    options: ["Il rispetto rigoroso delle regole proporzionali", "L'esaltazione del sentimento, dell'immaginazione e della libertà", "La copia esatta delle sculture greche", "La rappresentazione scientifica della luce"],
+    correct: 1,
+    explanation: "Il Romanticismo si ribella all'ordine razionale dell'Illuminismo, mettendo al centro le passioni umane, l'irrazionale e il genio individuale."
+  },
+  {
+    imageText: "🎨 Paesaggio Romantico",
+    question: "Come viene concepita la Natura nell'arte romantica?",
+    options: ["Uno sfondo decorativo senza importanza", "Un luogo geometrico e controllabile dall'uomo", "Forza sublime, specchio dei sentimenti e ribelle", "Un puro esercizio di prospettiva lineare"],
+    correct: 2,
+    explanation: "La Natura romantica è 'Sublime': affascina e terrorizza l'uomo con la sua immensità e potenza (tempeste, burroni, mari in tempesta)."
+  },
+  {
+    imageText: "🎨 Romanticismo Storico",
+    question: "Perché i pittori romantici, come Hayez, amano dipingere episodi del Medioevo?",
+    options: ["Perché i colori costavano meno", "Perché era considerata l'epoca di nascita delle identità nazionali europee", "Per puro gusto del macabro", "Per volere della Chiesa"],
+    correct: 1,
+    explanation: "Nel Medioevo i romantici vedono le radici delle nazioni moderne e del patriottismo, in netta contrapposizione all'universalismo dell'Impero Romano amato dai Neoclassici."
+  },
+  {
+    imageText: "🎨 Colore vs Disegno",
+    question: "Tecnicamente, a cosa danno maggiore importanza i pittori romantici rispetto ai neoclassici?",
+    options: ["Al disegno di contorno netto", "Alla geometria solida", "Al colore e all'espressività della macchia", "Allo sfondo neutro"],
+    correct: 2,
+    explanation: "Mentre il Neoclassicismo si basava su linee nitide e razionali, il Romanticismo preferisce masse di colore vibranti per suscitare un impatto emotivo immediato."
+  },
+  {
+    imageText: "🎨 L'Eroe Romantico",
+    question: "Chi è l'eroe tipico rappresentato nei quadri romantici?",
+    options: ["Il politico corrotto", "L'uomo ribelle, appassionato e tormentato", "Il mercante ricco", "Il filosofo razionale"],
+    correct: 1,
+    explanation: "L'eroe romantico è colui che lotta per un ideale (amore, patria, libertà) anche a costo della vita, guidato dal sentimento e non dal calcolo."
+  },
+  // BLOCCO 4: APPROFONDIMENTI E CONFRONTI (Domande 16-30 miste)
+  {
+    imageText: "🖼️ Il Bacio vs Opere Neoclassiche",
+    question: "Se guardiamo lo sfondo de 'Il Bacio', come appare rispetto a un'opera Neoclassica?",
+    options: ["Pieno di dettagli decorativi", "Scuro, indefinito e spoglio per concentrare l'attenzione sulle emozioni", "Luminoso e con architetture greche", "Completamente bianco"],
+    correct: 1,
+    explanation: "Lo sfondo neutro e in penombra serve a far emergere prepotentemente le figure dei due innamorati, isolando il momento passionale."
+  },
+  {
+    imageText: "🖼️ Il Bacio di Hayez - Dettagli",
+    question: "Cosa copre parzialmente il volto dell'uomo ne 'Il Bacio'?",
+    options: ["Una maschera veneziana", "Il cappello a tese larghe e i capelli ribelli", "L'ombra di un albero", "Una benda"],
+    correct: 1,
+    explanation: "Questo espediente tecnico crea mistero, rende il personaggio anonimo (potrebbe essere chiunque combatta per la patria) e ne accentua l'aspetto cospirativo."
+  },
+  {
+    imageText: "🖼️ Induno - Pittura di Genere",
+    question: "Cosa si intende per 'Pittura di Genere' di cui Induno fu maestro?",
+    options: ["Pittura di ritratti di re", "Rappresentazione di scene di vita quotidiana e popolare", "Pittura di paesaggi astratti", "Dipinti a tema religioso"],
+    correct: 1,
+    explanation: "Induno nobilita la pittura di genere (gente comune, case povere) inserendovi il dramma della storia contemporanea del Risorgimento."
+  },
+  {
+    imageText: "🎨 Luce Romantica",
+    question: "In ambito romantico, come si definisce spesso una luce che non mostra chiaramente tutto ma crea zone d'ombra misteriose?",
+    options: ["Luce zenitale", "Chiaroscuro drammatico o luce d'atmosfera", "Luce clinica", "Luce al neon"],
+    correct: 1,
+    explanation: "Il chiaroscuro drammatico è fondamentale per evocare mistero, inquietudine e forti emozioni, allontanandosi dalla chiarezza razionale illuminista."
+  },
+  {
+    imageText: "🖼️ Il Bacio - Versioni",
+    question: "Quante versioni principali ha dipinto Francesco Hayez de 'Il Bacio'?",
+    options: ["Solo una", "Due, una a olio e un affresco", "Almeno tre/quattro versioni con dettagli cromatici diversi", "Dieci versioni identiche"],
+    correct: 2,
+    explanation: "Hayez ne realizzò più versioni (ad es. per l'Esposizione Universale). Le variazioni nei colori delle vesti (come il panno bianco) servivano a omaggiare diverse alleanze politiche."
+  },
+  {
+    imageText: "🖼️ Tragico Presentimento - Induno",
+    question: "Oltre al soggetto in primo piano, cosa conferisce 'verità' ai dipinti di Induno?",
+    options: ["L'uso di cornici d'oro", "La resa quasi fotografica degli oggetti poveri (es. sedie impagliate, intonaci scrostati)", "Le firme giganti del pittore", "La presenza di angeli allegorici"],
+    correct: 1,
+    explanation: "L'attenzione realistica ai materiali poveri avvicina l'osservatore al dolore autentico delle classi meno abbienti."
+  },
+  {
+    imageText: "🎨 Il Sublime",
+    question: "Quale sentimento prova l'uomo romantico di fronte a una tempesta in mare o a un abisso?",
+    options: ["Noia profonda", "Attrazione razionale", "Il 'Sublime': un misto di terrore e fascino per la potenza della natura", "Divertimento spensierato"],
+    correct: 2,
+    explanation: "Il Sublime è un concetto chiave: la consapevolezza della piccolezza umana di fronte alla grandiosità spaventosa dell'universo."
+  },
+  {
+    imageText: "🖼️ Hayez, Pittura Storica",
+    question: "Perché Francesco Hayez è considerato il maggior esponente del Romanticismo storico italiano?",
+    options: ["Perché ha scritto un libro di storia", "Perché dipingeva solo battaglie antiche", "Perché usava soggetti storici medievali per trasmettere gli ideali patriottici del suo tempo", "Perché era un politico"],
+    correct: 2,
+    explanation: "La sua abilità fu quella di tradurre in immagini iconiche le aspirazioni d'indipendenza del popolo italiano sotto il dominio austriaco."
+  },
+  {
+    imageText: "🖼️ Il Bacio - La Donna",
+    question: "Come si posiziona il corpo della fanciulla ne 'Il Bacio'?",
+    options: ["Rigida e sull'attenti", "Abbandonata all'indietro, in totale trasporto emotivo", "Distante e fredda", "Girata di spalle al pubblico"],
+    correct: 1,
+    explanation: "La postura flessuosa e l'abbandono fisico sono la resa visiva della passione romantica, superando il decoro rigido dei neoclassici."
+  },
+  {
+    imageText: "🖼️ Induno vs Hayez",
+    question: "Qual è la differenza principale nei 'protagonisti' tra Hayez e Induno?",
+    options: ["Hayez dipinge animali, Induno paesaggi", "Hayez usa eroi in costume medievale, Induno persone comuni del suo tempo", "Non c'è differenza, dipingono le stesse cose", "Hayez dipinge divinità, Induno eroi greci"],
+    correct: 1,
+    explanation: "Mentre Hayez usa il filtro della storia passata (Romanticismo storico), Induno porta sulla tela la cronaca in presa diretta del popolo ottocentesco."
+  },
+  {
+    imageText: "🎨 La composizione",
+    question: "Come è strutturata la composizione visiva (le linee di forza) ne 'Il Bacio'?",
+    options: ["Sulla linea orizzontale del pavimento", "Sulla verticale del muro", "Sull'asse diagonale formato dai corpi inclinati", "Su un cerchio perfetto"],
+    correct: 2,
+    explanation: "L'inclinazione dei corpi crea una diagonale dinamica che dona movimento alla scena e amplifica l'impatto emotivo dell'abbraccio."
+  },
+  {
+    imageText: "🎨 L'uso del pennello",
+    question: "Se dovessi avvicinarti molto a una tela romantica, cosa noteresti?",
+    options: ["Pennellate invisibili, superficie liscia come vetro", "Tracce evidenti del pennello, grumi di colore, materia viva", "Solo linee a matita", "Buchi nella tela"],
+    correct: 1,
+    explanation: "La pennellata romantica è 'gestuale': l'artista non nasconde la pittura, ma la usa per trasferire energia e vitalità all'opera."
+  },
+  {
+    imageText: "🖼️ Hayez, Il Bacio",
+    question: "Dove si trova oggi esposta la versione più celebre de 'Il Bacio' di Hayez?",
+    options: ["Al Museo del Louvre di Parigi", "Agli Uffizi di Firenze", "Alla Pinacoteca di Brera a Milano", "Al MoMA di New York"],
+    correct: 2,
+    explanation: "L'opera è il simbolo della Pinacoteca di Brera, a Milano, città cuore delle lotte risorgimentali in cui Hayez visse e insegnò."
+  },
+  {
+    imageText: "🖼️ Induno - Dettagli ottici",
+    question: "Nelle opere di Induno, come viene creata la prospettiva di una stanza?",
+    options: ["Solo tramite linee che fuggono al centro", "Attraverso il degrado della luce e l'uso di ombre portate molto realistiche", "Senza l'uso della prospettiva", "Mettendo i personaggi più piccoli in alto"],
+    correct: 1,
+    explanation: "Induno fonde la prospettiva lineare con una forte prospettiva atmosferica e luminosa, dando volume vero agli ambienti."
+  },
+  {
+    imageText: "🎨 Fine del Quiz",
+    question: "Riassumendo, qual è il fine ultimo dell'arte per un pittore Romantico?",
+    options: ["Educare il popolo alla geometria", "Scuotere l'animo dell'osservatore, suscitare empatia e passione", "Decorare palazzi reali in modo asettico", "Dipingere solo ciò che è perfetto"],
+    correct: 1,
+    explanation: "L'arte diventa un veicolo di comunicazione emotiva e morale: deve far vibrare le corde dell'anima e spingere all'azione."
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function startGame() {
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = quizData[currentQuestion];
+  document.getElementById('progress').innerText = `Domanda ${currentQuestion + 1} / ${quizData.length}`;
+  document.getElementById('artwork-display').innerText = q.imageText;
+  document.getElementById('question-text').innerText = q.question;
+  
+  const optionsContainer = document.getElementById('options-container');
+  optionsContainer.innerHTML = '';
+  
+  q.options.forEach((opt, index) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.innerText = opt;
+    btn.onclick = () => checkAnswer(index, btn);
+    optionsContainer.appendChild(btn);
+  });
+
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+function checkAnswer(selectedIndex, selectedBtn) {
+  // Disabilita tutti i bottoni
+  const buttons = document.querySelectorAll('.options .btn');
+  buttons.forEach(btn => btn.disabled = true);
+  
+  const q = quizData[currentQuestion];
+  const feedbackDiv = document.getElementById('feedback');
+  
+  if(selectedIndex === q.correct) {
+    selectedBtn.classList.add('correct');
+    score++;
+    feedbackDiv.className = 'feedback-correct';
+    feedbackDiv.innerHTML = `<strong>Esatto! 🎉</strong><br>${q.explanation}`;
+  } else {
+    selectedBtn.classList.add('wrong');
+    buttons[q.correct].classList.add('correct');
+    feedbackDiv.className = 'feedback-wrong';
+    feedbackDiv.innerHTML = `<strong>Sbagliato! ❌</strong><br>${q.explanation}`;
+  }
+  
+  feedbackDiv.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  if(currentQuestion < quizData.length) {
+    loadQuestion();
+  } else {
+    showEndScreen();
+  }
+}
+
+function showEndScreen() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'block';
+  document.getElementById('score-display').innerText = `${score} / ${quizData.length}`;
+  
+  let msg = "";
+  if(score >= 25) msg = "Bravissimo! Sei un vero esperto del Romanticismo! 🏆";
+  else if(score >= 18) msg = "Buon lavoro! Hai una solida base, ma c'è spazio per migliorare. 👍";
+  else msg = "Coraggio! L'arte richiede tempo e studio. Rivedi gli appunti e riprova! 📚";
+  
+  document.getElementById('final-message').innerText = msg;
+}
+
+function restartGame() {
+  currentQuestion = 0;
+  score = 0;
+  document.getElementById('end-screen').style.display = 'none';
+  startGame();
+}
+</script>
+</body>
+</html>
